@@ -1,0 +1,34 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Course {
+  id        Int              @id @default(autoincrement())
+  name      String
+  modules   CoursesModules[]          // N:N via tabela intermediária
+  createdAt DateTime         @default(now())
+}
+
+model Module {
+  id        Int              @id @default(autoincrement())
+  name      String
+  courses   CoursesModules[]          // N:N via tabela intermediária
+  createdAt DateTime         @default(now())
+}
+
+model CoursesModules {
+  id        Int     @id @default(autoincrement())
+  courseId  Int
+  moduleId  Int
+  createdAt DateTime @default(now())
+
+  course    Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module    Module  @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, moduleId])      // evita duplicar o par
+}
